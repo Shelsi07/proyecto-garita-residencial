@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Residencial Las Flores - Control de Accesos</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-50 font-sans text-gray-800">
+
+    <nav class="p-4 shadow-xl flex justify-between items-center" style="background-color: #59468f; color: white;">
+        <div class="flex items-center space-x-6">
+            <img src="logo.png" alt="Logo Residencial" onerror="this.src='https://placehold.co/200x200?text=LOGO';" class="w-32 h-32 rounded-xl object-cover bg-white p-1.5 shadow-md border border-white/40">
+            <div>
+                <h1 class="text-3xl font-black tracking-wide">Residencial Las Flores</h1>
+                <p class="text-sm font-medium opacity-90"><i class="fa-solid fa-microchip mr-1"></i> Plataforma Inteligente de Seguridad</p>
+            </div>
+        </div>
+        <div id="session-info" class="hidden flex items-center space-x-4">
+            <span id="user-display" class="px-3 py-1.5 rounded-md text-xs font-bold tracking-wide uppercase border" style="background-color: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.3);"></span>
+            <button onclick="logout()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-1.5 rounded-md transition shadow">
+                <i class="fa-solid fa-right-from-bracket mr-1"></i> Salir
+            </button>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-6 max-w-5xl">
+        
+        <div id="login-card" class="max-w-md mx-auto bg-white p-8 rounded-2xl shadow-2xl border border-gray-100 mt-16 transition-all">
+            <div class="text-center mb-8">
+                <div class="inline-flex bg-blue-50 p-4 rounded-full text-blue-900 mb-3 shadow-inner">
+                    <i class="fa-solid fa-user-shield text-4xl"></i>
+                </div>
+                <h2 class="text-2xl font-black text-gray-900">Autenticación de Portal</h2>
+                <p class="text-sm text-gray-400">Ingrese sus credenciales de seguridad asignadas</p>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">Nombre de Usuario</label>
+                    <input type="text" id="username" class="w-full p-2.5 border rounded-lg border-gray-300 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">Contraseña</label>
+                    <input type="password" id="password" class="w-full p-2.5 border rounded-lg border-gray-300 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                </div>
+                <button onclick="login()" class="w-full bg-blue-950 hover:bg-blue-900 text-white font-bold py-3 rounded-lg shadow-lg transition-all transform hover:-translate-y-0.5">
+                    Iniciar Sesión <i class="fa-solid fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="dashboard" class="hidden space-y-6">
+            
+            <div class="flex space-x-2 border-b border-gray-200 pb-2 overflow-x-auto">
+                <button id="tab-btn-admin" onclick="switchTab('tab-admin')" style="display: none;">
+                    <i class="fa-solid fa-chart-line mr-1"></i> Administración
+                </button>
+                <button id="tab-btn-agente" onclick="switchTab('tab-agente')" style="display: none;">
+                    <i class="fa-solid fa-person-military-guard mr-1"></i> Operaciones de Garita
+                </button>
+                <button id="tab-btn-vecino" onclick="switchTab('tab-vecino')" style="display: none;">
+                    <i class="fa-solid fa-house-chimney mr-1"></i> Mi Panel de Vecino
+                </button>
+            </div>
+
+            <div id="tab-admin" class="tab-content hidden grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                <div class="bg-white p-6 rounded-xl shadow border border-gray-100 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-md font-extrabold text-gray-900 mb-4">
+                            <i class="fa-solid fa-user-plus mr-2" style="color: #59468f;"></i>Alta de Vecinos
+                        </h3>
+                        <div class="space-y-3 text-xs">
+                            <input type="text" id="adm-user" placeholder="Usuario de Acceso" class="w-full p-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#7e6bbf]">
+                            <input type="password" id="adm-pass" placeholder="Contraseña de Ingreso" class="w-full p-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#7e6bbf]">
+                            <input type="text" id="adm-nombre" placeholder="Nombre del Propietario" class="w-full p-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#7e6bbf]">
+                            <input type="email" id="adm-correo" placeholder="Correo de Notificación" class="w-full p-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#7e6bbf]">
+                            <input type="text" id="adm-vivienda" placeholder="Ej: Manzana G, Casa 22" class="w-full p-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#7e6bbf]">
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-3 gap-2 mt-4 text-xs">
+                        <button onclick="adminCrearVecino()" class="col-span-2 text-white font-bold py-2.5 rounded-lg transition transform hover:-translate-y-0.5 shadow-md" style="background-color: #7e6bbf;">
+                            <i class="fa-solid fa-floppy-disk mr-1"></i> Registrar
+                        </button>
+                        <button onclick="limpiarFormularioAdmin()" class="bg-gray-100 text-gray-600 hover:bg-gray-200 font-bold py-2.5 rounded-lg transition shadow-sm border border-gray-200" title="Limpiar todos los espacios">
+                            <i class="fa-solid fa-broom mr-1"></i> Limpiar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow border border-gray-100 md:col-span-2">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-md font-extrabold text-gray-900">
+                            <i class="fa-solid fa-clock-rotate-left mr-2" style="color: #7e6bbf;"></i>Bitácora Histórica General
+                        </h3>
+                        <button onclick="cargarReportes()" class="bg-gray-50 hover:bg-gray-100 text-gray-700 font-bold px-3 py-1.5 rounded-lg text-xs transition shadow-sm border border-gray-200 flex items-center space-x-1">
+                            <i class="fa-solid fa-arrow-rotate-right text-[#7e6bbf] mr-1"></i> Actualizar Datos
+                        </button>
+                    </div>
+                    
+                    <div class="overflow-x-auto max-h-80 border border-gray-100 rounded-lg">
+                        <table class="min-w-full text-xs text-left">
+                            <thead class="bg-gray-50 text-gray-700 uppercase sticky top-0 border-b border-gray-200">
+                                <tr>
+                                    <th class="p-3">Visitante</th>
+                                    <th class="p-3">Placa</th>
+                                    <th class="p-3">Destino</th>
+                                    <th class="p-3">Ingreso</th>
+                                    <th class="p-3">Tipo</th>
+                                    <th class="p-3">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="report-table-body" class="divide-y divide-gray-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="tab-agente" class="tab-content hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-xl shadow border border-gray-100">
+                    <h3 class="text-md font-extrabold text-blue-900 mb-4"><i class="fa-solid fa-address-card mr-2"></i>Ingreso Manual (Sin Prerregistro)</h3>
+                    <div class="space-y-3 text-xs">
+                        <input type="text" id="norm-dpi" placeholder="DPI o Licencia de Conducir" class="w-full p-2.5 border rounded-lg">
+                        <input type="text" id="norm-nombre" placeholder="Nombre Completo de la Visita" class="w-full p-2.5 border rounded-lg">
+                        <input type="text" id="norm-placa" placeholder="Placa del Vehículo" class="w-full p-2.5 border rounded-lg">
+                        <input type="text" id="norm-codigo" placeholder="Código Único Obligatorio del Vecino" class="w-full p-2.5 border rounded-lg">
+                        <button onclick="registrarIngresoNormal()" class="w-full bg-blue-900 text-white font-bold py-2.5 rounded-lg hover:bg-blue-800 transition">
+                            Procesar Entrada Automática
+                        </button>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow border border-gray-100">
+                    <h3 class="text-md font-extrabold text-emerald-700 mb-4"><i class="fa-solid fa-qrcode mr-2"></i>Escanear / Ingresar Token QR</h3>
+                    <div class="space-y-3 text-xs">
+                        <input type="text" id="qr-code-input" placeholder="Ej: QR-E5A7C2" class="w-full p-3 border rounded-lg border-emerald-400 text-center font-mono text-xl text-emerald-950 font-bold bg-emerald-50/50">
+                        <button onclick="procesarIngresoQR()" class="w-full bg-emerald-700 text-white font-bold py-2.5 rounded-lg hover:bg-emerald-600 transition">
+                            Validar Código Autorizado
+                        </button>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow border border-gray-100 md:col-span-2">
+                    <h3 class="text-md font-extrabold text-gray-900 mb-3"><i class="fa-solid fa-magnifying-glass mr-2"></i>Buscador de Placas Vehiculares</h3>
+                    <div class="flex space-x-2 text-xs">
+                        <input type="text" id="search-placa" placeholder="Escriba el número de placa" class="p-2.5 border rounded-lg flex-1">
+                        <button onclick="buscarPlaca()" class="bg-slate-800 text-white font-bold px-5 py-2.5 rounded-lg hover:bg-slate-700">Consultar</button>
+                    </div>
+                    <div id="placa-results" class="mt-3 text-xs divide-y"></div>
+                </div>
+            </div>
+
+            <div id="tab-vecino" class="tab-content hidden space-y-6">
+                <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-xl border border-blue-200 grid grid-cols-1 md:grid-cols-2 gap-4 shadow-sm">
+                    <div>
+                        <h4 class="text-xs font-bold text-blue-500 uppercase tracking-wider">Mi Token Identificador Único</h4>
+                        <p id="vecino-token" class="text-2xl font-mono font-black text-blue-950 tracking-widest mt-1"></p>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold text-blue-500 uppercase tracking-wider">Propiedad Vinculada</h4>
+                        <p id="vecino-vivienda" class="text-md font-extrabold text-slate-800 mt-1"></p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow border border-gray-100">
+                    <h3 class="text-md font-extrabold text-gray-900 mb-4"><i class="fa-solid fa-square-plus mr-2 text-blue-900"></i>Crear Prerregistro con QR</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                        <input type="text" id="pre-nombre" placeholder="Nombre completo del invitado" class="p-2.5 border rounded-lg">
+                        <input type="text" id="pre-dpi" placeholder="DPI o Identificación" class="p-2.5 border rounded-lg">
+                        <input type="text" id="pre-placa" placeholder="Placa del vehículo (Opcional)" class="p-2.5 border rounded-lg">
+                        <input type="date" id="pre-fecha" class="p-2.5 border rounded-lg">
+                        <button onclick="crearPrerregistro()" class="md:col-span-2 bg-blue-950 text-white py-3 rounded-lg font-bold text-sm shadow hover:bg-blue-900 transition">
+                            Generar Código QR e Invitación
+                        </button>
+                    </div>
+                    
+                    <div id="qr-generated-output" class="mt-6 hidden p-6 bg-slate-50 border rounded-xl text-center max-w-xs mx-auto shadow-inner">
+                        <p class="text-xs font-bold text-emerald-800 uppercase tracking-wider mb-3">¡Código QR Autenticado!</p>
+                        <img id="qr-image-element" src="" alt="Código QR de Acceso" class="mx-auto w-44 h-44 bg-white p-2 rounded-lg border shadow-sm">
+                        <p id="qr-token-text" class="text-sm font-mono font-black text-slate-800 tracking-widest bg-white p-2 rounded shadow-sm border mt-3"></p>
+                        <p class="text-[10px] text-gray-400 mt-2">Guarde esta imagen y compártala con su visita para que la muestre en garita.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "http://127.0.0.1:8000/api";
+        let currentUser = null;
+
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username, password})
+                });
+                if(!response.ok) throw new Error("Credenciales de ingreso no registradas");
+                currentUser = await response.json();
+                
+                document.getElementById('login-card').classList.add('hidden');
+                document.getElementById('dashboard').classList.remove('hidden');
+                document.getElementById('session-info').classList.remove('hidden');
+                document.getElementById('user-display').innerText = `${currentUser.nombre_completo} (${currentUser.rol})`;
+                
+                configurarMenuPorRol();
+            } catch (error) {
+                alert("Fallo en credenciales: " + error.message);
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            location.reload();
+        }
+
+        function configurarMenuPorRol() {
+            const btnAdmin = document.getElementById('tab-btn-admin');
+            const btnAgente = document.getElementById('tab-btn-agente');
+            const btnVecino = document.getElementById('tab-btn-vecino');
+
+            btnAdmin.style.display = 'none';
+            btnAgente.style.display = 'none';
+            btnVecino.style.display = 'none';
+
+            // Configurar diseño de Tailwind dinámico para botones
+            const estraClases = "px-4 py-2 rounded-lg font-bold text-xs transition shadow-sm ";
+
+            if (currentUser.rol === 'admin') {
+                btnAdmin.style.display = 'inline-block';
+                btnAgente.style.display = 'inline-block';
+                switchTab('tab-admin');
+            } else if (currentUser.rol === 'agente') {
+                btnAgente.style.display = 'inline-block';
+                switchTab('tab-agente');
+            } else if (currentUser.rol === 'vecino') {
+                btnVecino.style.display = 'inline-block';
+                document.getElementById('vecino-token').innerText = currentUser.codigo_unico;
+                document.getElementById('vecino-vivienda').innerText = currentUser.vivienda;
+                switchTab('tab-vecino');
+            }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+
+            const botones = {
+                'tab-admin': document.getElementById('tab-btn-admin'),
+                'tab-agente': document.getElementById('tab-btn-agente'),
+                'tab-vecino': document.getElementById('tab-btn-vecino')
+            };
+
+            Object.keys(botones).forEach(key => {
+                const btn = botones[key];
+                if (btn) {
+                    if (key === tabId) {
+                        btn.className = "px-4 py-2.5 bg-blue-900 text-white rounded-t-lg font-bold text-xs shadow-md border-b-2 border-blue-400";
+                    } else {
+                        btn.className = "px-4 py-2.5 bg-gray-200 text-gray-600 rounded-t-lg font-bold text-xs hover:bg-gray-300";
+                    }
+                }
+            });
+
+            if (tabId === 'tab-admin' && currentUser.rol === 'admin') {
+                cargarReportes();
+            }
+        }
+
+        async function registrarIngresoNormal() {
+            const payload = {
+                dpi_licencia: document.getElementById('norm-dpi').value,
+                nombre_visitante: document.getElementById('norm-nombre').value,
+                placa_vehiculo: document.getElementById('norm-placa').value,
+                codigo_unico_vecino: document.getElementById('norm-codigo').value,
+                agente_nombre: currentUser.nombre_completo
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/garita/ingreso-normal`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                const res = await response.json();
+                if(!response.ok) throw new Error(res.detail);
+                alert("Ingreso Exitoso: " + res.message);
+                
+                document.getElementById('norm-dpi').value = '';
+                document.getElementById('norm-nombre').value = '';
+                document.getElementById('norm-placa').value = '';
+                document.getElementById('norm-codigo').value = '';
+            } catch (error) {
+                alert("Error: " + error.message);
+            }
+        }
+
+        async function procesarIngresoQR() {
+            const qr_codigo = document.getElementById('qr-code-input').value;
+            try {
+                const response = await fetch(`${API_URL}/garita/ingreso-qr`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({qr_codigo, agente_nombre: currentUser.nombre_completo})
+                });
+                const res = await response.json();
+                if(!response.ok) throw new Error(res.detail);
+                alert("Validado: " + res.message);
+                document.getElementById('qr-code-input').value = '';
+            } catch (error) {
+                alert("Denegado: " + error.message);
+            }
+        }
+
+        async function buscarPlaca() {
+            const placa = document.getElementById('search-placa').value;
+            const box = document.getElementById('placa-results');
+            try {
+                const response = await fetch(`${API_URL}/consultas/placa/${placa}`);
+                const data = await response.json();
+                if(data.length === 0){
+                    box.innerHTML = "<p class='p-2 text-gray-400'>No hay registros de esa placa.</p>";
+                    return;
+                }
+                box.innerHTML = data.map(v => `
+                    <div class='p-2 hover:bg-gray-50'>
+                        <b>Ingreso:</b> ${new Date(v.fecha_hora_entrada).toLocaleString()}<br>
+                        <b>Casa:</b> ${v.vivienda} | <b>Visita:</b> ${v.visitante}
+                    </div>
+                `).join('');
+            } catch (e) { box.innerHTML = "Error de conexión."; }
+        }
+
+        async function crearPrerregistro() {
+            const payload = {
+                vecino_id: currentUser.rol === 'admin' ? 1 : currentUser.id,
+                nombre_visitante: document.getElementById('pre-nombre').value,
+                dpi_visitante: document.getElementById('pre-dpi').value,
+                placa_vehiculo: document.getElementById('pre-placa').value,
+                fecha_valida: document.getElementById('pre-fecha').value
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/vecino/prerregistro`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                const res = await response.json();
+                if(!response.ok) throw new Error("Error interno al computar el QR");
+
+                // Renderizado dinámico de la imagen del QR recibida por Base64
+                document.getElementById('qr-generated-output').classList.remove('hidden');
+                document.getElementById('qr-image-element').src = res.qr_image_base64;
+                document.getElementById('qr-token-text').innerText = res.qr_codigo;
+            } catch (error) { alert(error.message); }
+        }
+
+        async function adminCrearVecino() {
+            const payload = {
+                username: document.getElementById('adm-user').value,
+                password: document.getElementById('adm-pass').value,
+                nombre_completo: document.getElementById('adm-nombre').value,
+                correo: document.getElementById('adm-correo').value,
+                vivienda: document.getElementById('adm-vivienda').value
+            };
+            try {
+                const response = await fetch(`${API_URL}/admin/vecinos`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                const res = await response.json();
+                if(!response.ok) throw new Error(res.detail);
+                alert(`Registrado correctamente.\nCódigo asignado: ${res.data.codigo_unico}`);
+                cargarReportes();
+            } catch (error) { alert(error.message); }
+        }
+
+        async function cargarReportes() {
+            const tbody = document.getElementById('report-table-body');
+            tbody.innerHTML = '<tr><td colspan="6" class="p-3 text-center">Consultando base de datos...</td></tr>';
+            try {
+                const response = await fetch(`${API_URL}/admin/reportes`);
+                const data = await response.json();
+                tbody.innerHTML = data.map(v => `
+                    <tr class="border-b text-slate-700 hover:bg-slate-50">
+                        <td class="p-2"><b>${v.visitante}</b><span class="block text-[10px] text-gray-400">DPI: ${v.dpi_licencia}</span></td>
+                        <td class="p-2 font-mono font-bold text-blue-900">${v.placa}</td>
+                        <td class="p-2">${v.vivienda}</td>
+                        <td class="p-2">${new Date(v.fecha_hora_entrada).toLocaleString()}</td>
+                        <td class="p-2"><span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase text-white ${v.tipo_ingreso==='normal'?'bg-blue-500':'bg-emerald-600'}">${v.tipo_ingreso}</span></td>
+                        <td class="p-2">${v.fecha_hora_salida ? new Date(v.fecha_hora_salida).toLocaleString() : `
+                            <button onclick="marcarSalida(${v.id})" class="bg-rose-600 text-white font-bold px-2 py-1 rounded text-[10px] hover:bg-rose-700 transition"><i class="fa-solid fa-door-open"></i> Salida</button>
+                        `}</td>
+                    </tr>
+                `).join('');
+            } catch (e) { tbody.innerHTML = '<tr><td colspan="6" class="text-rose-500 p-3">Fallo al conectar con Postgres.</td></tr>'; }
+        }
+
+        async function marcarSalida(id) {
+            try {
+                const response = await fetch(`${API_URL}/garita/marcar-salida/${id}`, { method: 'POST' });
+                if(!response.ok) throw new Error();
+                cargarReportes();
+            } catch (e) { alert("Error al registrar salida."); }
+        }
+
+        function limpiarFormularioAdmin() {
+            document.getElementById('adm-user').value = '';
+            document.getElementById('adm-pass').value = '';
+            document.getElementById('adm-nombre').value = '';
+            document.getElementById('adm-correo').value = '';
+            document.getElementById('adm-vivienda').value = '';
+        }
+    </script>
+</body>
+</html>
